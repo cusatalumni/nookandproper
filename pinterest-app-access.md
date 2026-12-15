@@ -29,7 +29,7 @@ The exact redirect URI must also be registered in the Pinterest developer app se
 
 1. Deploy this code to the production Vercel site.
 2. Visit `https://nookandproper.vercel.app/api/pinterest/connect` over HTTPS.
-3. Enter the `NP_API_KEY` in the form. The route redirects to Pinterest with an OAuth `state` value and the required scopes.
+3. Enter the `NP_API_KEY` in the form. After it is accepted, select the visible **Open Pinterest authorization** button; the route creates the signed OAuth `state` and shows the Pinterest consent page link.
 4. Review and approve the permissions on Pinterest.
 5. Pinterest returns to `/api/pinterest/callback`. The callback validates the signed state and exchanges the authorization code.
 6. Copy the one-time refresh token into Vercel as `PINTEREST_REFRESH_TOKEN`, then redeploy.
