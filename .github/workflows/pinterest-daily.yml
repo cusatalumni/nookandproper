@@ -1,0 +1,55 @@
+name: Daily Pinterest publisher
+
+on:
+  schedule:
+    # 20:00 Abu Dhabi time (UTC+4). Scheduled jobs run from the default branch.
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-pinterest-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish up to three new Pins
+        id: publish
+        env:
+          NP_API_KEY: ${{ secrets.NP_API_KEY }}
+          NP_BASE: https://nookandproper.vercel.app
+          NP_SITE_URL: https://nookandproper.vercel.app
+          PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+          PINTEREST_MAX_PER_RUN: "3"
+        run: python3 pinterest_publish.py --n 3
+
+      # Persist successful Pin IDs even if a later Pin in the batch failed.
+      - name: Save Pinterest publication state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/pinterest-published.json
+          if git diff --cached --quiet; then
+            echo "No publisher state changes to commit."
+            exit 0
+          fi
+          git commit -m "Record Pinterest publication state"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
