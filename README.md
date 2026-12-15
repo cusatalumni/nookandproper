@@ -13,6 +13,9 @@ Static affiliate site. `build.py` renders `content/` into `out/`, which Vercel s
 | `daily.py` | `--plan` / `--run` / `--post` — the daily rotation |
 | `add_post.py` | appends one daily blog post |
 | `build.py` | renders `out/index.html` |
+| `pinterest_publish.py` | publishes newly added feed posts to Pinterest, linking to their site pages |
+| `api/pinterest/connect.js` | starts the single-account Pinterest OAuth flow |
+| `.github/workflows/pinterest-daily.yml` | scheduled daily Pinterest publisher |
 | `out/` | **the deployed site** — commit this |
 
 ## Deploy (Vercel via GitHub)
@@ -30,3 +33,7 @@ python3 add_post.py ...      # one blog paragraph per pin
 python3 build.py             # rebuild out/
 git add -A && git commit -m "daily pins" && git push
 ```
+
+## Pinterest publishing
+
+See [`pinterest-app-access.md`](pinterest-app-access.md) for production-access prerequisites and setup. Pinterest publishing requires the Pinterest app to have production `pins:write` permission, the account's refresh token stored in Vercel, and `NP_API_KEY` plus `PINTEREST_BOARD_ID` configured as GitHub Actions secrets. The first scheduled publisher run baselines existing feed posts; only newly added posts are sent to Pinterest. Pins link to the matching Nook & Proper product page, which contains the Amazon affiliate link and disclosure.
